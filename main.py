@@ -119,10 +119,11 @@ if __name__ == "__main__":
           scan_and_play(storage, lcd, amp)
      elif cmd == "eject":
         print("Eject...")
-        lcd.show_ejecting(storage.get_path())
-        full_stop(amp, playlist)
         if storage.is_removable():
-          storage.eject()
+          lcd.show_ejecting(storage.get_path())
+          full_stop(amp, playlist)
+          if storage.is_removable():
+            storage.eject()
 
     # Tick amp (it is synchronous so we need to read messages from IPC like this)
     amp.tick()

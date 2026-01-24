@@ -20,6 +20,7 @@ class Amp:
    self.stopped = True
    self.loading = False
    self.eof = True
+   self.debugstr = ""
    self.connect()
    print("Amp initialized.")
 
@@ -79,11 +80,11 @@ class Amp:
            self.track_artist = msg.get("data")
          elif msg.get("event") == "property-change" and msg.get("name") == "media-title" and msg.get("data"):
            self.track_title = msg.get("data")
-         #print(f"Paused: {self.paused}, stopped: {self.stopped}, eof: {self.eof}")
    except BlockingIOError:
         pass
 
  def load_file(self, path):
+   print(f"Loading file: {path}")
    self.loading = True
    self.mpv_write(["loadfile", path])
 
@@ -104,3 +105,10 @@ class Amp:
 
  def tick(self):
   self.mpv_read()
+  self.debug()
+
+ def debug(self):
+   debugstr = f"Paused: {self.paused}, stopped: {self.stopped}, loading: {self.loading}, eof: {self.eof}"
+   if self.debugstr != debugstr:
+     print(debugstr)
+     self.debugstr = debugstr
