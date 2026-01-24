@@ -9,10 +9,13 @@ if use_lcd:
 class Lcd:
 
  def __init__(self, num_lines=4):
+   self.use_lcd = use_lcd
+   self.lcd_to_stdout = lcd_to_stdout
    self.pp = pprint.PrettyPrinter(width=120)
    self.num_lines = num_lines
    self.lines = [""] * num_lines
    if use_lcd:
+    try:
      self.lcd = CharLCD(i2c_expander='PCF8574', address=0x27, port=1,
        cols=20, rows=4, dotsize=8,
        charmap='A02',
@@ -38,7 +41,10 @@ class Lcd:
        0b11011,
        0b00000,
      ))
-   print("Lcd initialized.")
+     print("LCD initialized.")
+    except:
+     self.use_lcd = False
+     print("LCD initialization failed.")
 
  def show_text(self, *lines):
         updated = False
@@ -47,12 +53,12 @@ class Lcd:
                 break
             if text is not None and self.lines[i] != text:
                 self.lines[i] = text
-                if use_lcd:
+                if self.use_lcd:
                   self.lcd.cursor_pos = (i, 0)
                   self.lcd.write_string(text[:20].ljust(20))
                 updated = True
         if updated:
-          if lcd_to_stdout:
+          if self.lcd_to_stdout:
             self.pp.pprint(self.lines)
           updated = False
 
