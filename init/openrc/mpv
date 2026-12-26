@@ -1,0 +1,30 @@
+#!/sbin/openrc-run
+description="mpv media player"
+supervisor=supervise-daemon
+root=/opt/isiamp
+sock=/run/mpv.sock
+command=/usr/sbin/chroot
+command_args="$root /usr/bin/mpv --idle=yes --no-terminal --no-video --audio-display=no --input-ipc-server=$sock --ao=alsa --audio-device=alsa/plughw:0 --gapless-audio=yes --cache=yes --cache-secs=5 --volume=75"
+respawn_delay=5
+respawn_max=0
+
+depend() {
+    need localmount
+    after alsa
+}
+
+start_pre() {
+    rm -f "$root$sock"
+}
+
+start_post() {
+    local i=0
+    while [ ! -S "$root$sock" ] && [ $i -lt 100 ]; do
+        sleep 0.1
+        i=$((i+1))
+    done
+}
+
+stop_post() {
+    rm -f "$root$sock"
+}

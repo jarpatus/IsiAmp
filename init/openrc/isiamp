@@ -1,0 +1,11 @@
+#!/sbin/openrc-run
+description="ISI Amp"
+supervisor=supervise-daemon
+command=/usr/sbin/chroot
+command_args="/opt/isiamp /bin/sh -c 'cd /opt/IsiAmp && exec venv/bin/python3 -u main.py'"
+respawn_delay=5
+respawn_max=0
+
+depend() {
+    need mpv
+}
